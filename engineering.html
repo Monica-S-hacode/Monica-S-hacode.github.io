@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering — Monica S</title>
+  <meta name="description" content="Core EE projects: FPGA brain-computer interface, embedded concrete sensor, wearable EMG, VLSI and solar PV.">
+  <meta property="og:title" content="Engineering — Monica S">
+  <meta property="og:description" content="Core EE projects: FPGA brain-computer interface, embedded concrete sensor, wearable EMG, VLSI and solar PV.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="d-core">
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="3" fill="#1E2740"/><path d="M9 13H4V4M21 13h5V4M9 17H4v9M21 17h5v9" fill="none" stroke-width="2" stroke-linecap="round" stroke="#1E2740"/><circle cx="4" cy="4" r="2.4" fill="#1C7C7D"/><circle cx="26" cy="4" r="2.4" fill="#B7791F"/><circle cx="4" cy="26" r="2.4" fill="#345C9C"/><circle cx="26" cy="26" r="2.4" fill="#7A4F7D"/></svg><span>Monica S</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="nav" id="site-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="engineering.html" aria-current="page"><span class="dot" style="background:#1C7C7D"></span>Engineering</a>
+        <a href="industry.html"><span class="dot" style="background:#B7791F"></span>Industry</a>
+        <a href="ventures.html"><span class="dot" style="background:#7A4F7D"></span>Ventures &amp; Product</a>
+        <a href="leadership.html"><span class="dot" style="background:#4F5B78"></span>Leadership</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="page-intro">
+      <div class="wrap">
+        <span class="kicker">Core EE</span>
+        <h1>Engineering</h1>
+        <p class="lede">Systems that sense, compute and act, built under real limits like power, latency, noise and size. Three deep dives first, then shorter projects.</p>
+        <nav class="jump" aria-label="Projects on this page">
+          <a href="#eeg">EEG robotic hand (BTP)</a>
+          <a href="#concrete">Concrete maturity meter</a>
+          <a href="#neuromotion">NeuroMotion wearable</a>
+          <a href="#sar">SAR ADC</a>
+          <a href="#rtov">R-to-V converter</a>
+          <a href="#solar">Solar PV analysis</a>
+          <a href="#drone">Self-docking drone</a>
+          <a href="#gensus">Team GenSUS</a>
+        </nav>
+      </div>
+    </section>
+
+    <!-- ============ BTP: EEG ============ -->
+    <article class="case" id="eeg">
+      <div class="wrap">
+        <div class="case-head">
+          <h2>EEG-controlled robotic hand: PC vs FPGA</h2>
+          <span class="when">B.Tech Project, Aug–Nov 2026</span>
+          <p class="case-sub">Classifying a user's intended grasp from brain signals, then moving a 5-servo hand. I built it twice, once in software and once in hardware, to see which one is fast enough for a prosthetic.</p>
+        </div>
+        <ul class="tags"><li>BCI</li><li>FBCSP + SVM</li><li>Zynq-7020 / PYNQ-Z2</li><li>Vitis HLS</li><li>AXI-Stream / DMA</li><li>NeuroPype</li><li>ESP32</li></ul>
+        <div class="case-grid">
+          <aside class="meta">
+            <dl>
+              <dt>Course</dt><dd>EE 491, B.Tech Project</dd>
+              <dt>Input</dt><dd>16-channel EEG at 250 Hz, 120 labelled trials (60 precision, 60 power grasp)</dd>
+              <dt>My part</dt><dd>Signal pipeline, HLS IP cores, Vivado block design, latency benchmarking</dd>
+              <dt>Why it matters</dt><dd>A prosthetic hand feels sluggish if it responds more than ~100–125 ms after the user's intent.</dd>
+            </dl>
+          </aside>
+          <div>
+            <div class="headline-result">
+              <span class="big">82.5% at 39.5 ms</span>
+              FPGA classification accuracy and end-to-end latency, versus 79.2% and 50.4 ms on the PC pipeline.
+            </div>
+            <div class="beats">
+              <div><h4>Problem</h4><p>PC pipelines prove the algorithm, but the OS, streaming layer and serial bridge add delay and jitter.</p></div>
+              <div><h4>What I did</h4><ul><li>Built FIR → FBCSP → log-variance → RBF-SVM in NeuroPype</li><li>Ported FBCSP and SVM into HLS cores, chained over AXI-Stream with no DDR round-trip</li><li>Drove the hand from a PWM servo IP</li></ul></div>
+              <div><h4>Result</h4><p>Classifier stage dropped from 1.21 ms to 0.02 ms. The whole chain was 11 ms faster and far steadier.</p></div>
+            </div>
+
+            <figure class="fig">
+              <h4>Same algorithm, two platforms</h4>
+              <div class="lane">
+                <p class="lane-label">Path A: software (PC)</p>
+                <div class="flow">
+                  <div class="blk alt"><b>EEG stream</b>16 ch, 250 Hz</div><div class="arrow">→</div>
+                  <div class="blk alt"><b>NeuroPype</b>FIR, FBCSP, SVM</div><div class="arrow">→</div>
+                  <div class="blk alt"><b>LSL + Python</b>bridge</div><div class="arrow">→</div>
+                  <div class="blk alt"><b>ESP32</b>servo firmware</div><div class="arrow">→</div>
+                  <div class="blk alt"><b>Robotic hand</b></div>
+                </div>
+              </div>
+              <div class="lane">
+                <p class="lane-label">Path B: hardware (Zynq SoC)</p>
+                <div class="flow">
+                  <div class="blk"><b>ARM PS</b>369-tap FIR, DMA</div><div class="arrow">→</div>
+                  <div class="blk hot"><b>fbcsp_0</b>HLS core, 24 features</div><div class="arrow">→</div>
+                  <div class="blk hot"><b>svc_0</b>RBF + Platt</div><div class="arrow">→</div>
+                  <div class="blk"><b>PWM IP</b>AXI-Lite</div><div class="arrow">→</div>
+                  <div class="blk"><b>Robotic hand</b></div>
+                </div>
+              </div>
+              <figcaption>Dark blocks run in FPGA fabric. Resource-aware design: pipeline II = 2, balanced adder trees, within 220 DSP slices.</figcaption>
+            </figure>
+
+            <div class="fig-row">
+              <figure class="fig">
+                <h4>End-to-end latency (ms, lower is better)</h4>
+                <div class="bars">
+                  <div class="bar"><span>PC / NeuroPype</span><div class="track"><div class="fill ghost" style="width:100%">50.4</div></div></div>
+                  <div class="bar"><span>FPGA / PYNQ-Z2</span><div class="track"><div class="fill" style="width:78%">39.5</div></div></div>
+                </div>
+                <figcaption>Measured FIR → output, excluding the 2 s epoch window.</figcaption>
+              </figure>
+              <figure class="fig">
+                <h4>5-fold CV accuracy (%)</h4>
+                <div class="bars">
+                  <div class="bar"><span>PC / NeuroPype</span><div class="track"><div class="fill ghost" style="width:79.17%">79.2</div></div></div>
+                  <div class="bar"><span>FPGA / PYNQ-Z2</span><div class="track"><div class="fill" style="width:82.5%">82.5</div></div></div>
+                </div>
+                <figcaption>Binary grasp: precision (thumb + index) vs power (all fingers).</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ============ Concrete ============ -->
+    <article class="case" id="concrete">
+      <div class="wrap">
+        <div class="case-head">
+          <h2>Concrete maturity meter</h2>
+          <span class="when">EE 344 Electronic Design Lab, Jan–Apr 2026</span>
+          <p class="case-sub">A sensor you bury in fresh concrete. It tracks curing temperature and tells site engineers how strong the slab is, so they don't have to crush test cylinders.</p>
+        </div>
+        <ul class="tags"><li>Embedded</li><li>PCB design (KiCad)</li><li>BLE</li><li>Low-power firmware</li><li>Team lead</li></ul>
+        <div class="case-grid">
+          <aside class="meta">
+            <dl>
+              <dt>Guide</dt><dd>Prof. Siddharth Tallur</dd>
+              <dt>Team</dt><dd>5 members, which I led</dd>
+              <dt>My part</dt><dd>Project plan, PCB design, MCU and flash bring-up, BOM</dd>
+              <dt>Benchmark</dt><dd>Sized against Giatec SmartRock (38 × 38 × 12 mm)</dd>
+            </dl>
+          </aside>
+          <div>
+            <div class="headline-result">
+              <span class="big">60 days, ±0.5 °C</span>
+              Field deployment on one 1200 mAh LiPo with no destructive testing.
+            </div>
+            <div class="beats">
+              <div><h4>Problem</h4><p>Cylinder tests are destructive and slow. Manual temperature logs are error-prone.</p></div>
+              <div><h4>What I did</h4><ul><li>Designed two 2-layer PCBs: main board (38.5 × 23.8 mm) and sensor node (18.5 × 16 mm)</li><li>Added stitching vias and RF keep-outs so BLE gets through 8–9 cm of concrete</li><li>Ran 12 weeks in 4 phases</li></ul></div>
+              <div><h4>Result</h4><p>Strength percentage is computed on the chip and broadcast to a phone, ready for a go/no-go call.</p></div>
+            </div>
+
+            <figure class="fig">
+              <h4>Block diagram</h4>
+              <div class="flow">
+                <div class="blk alt"><b>3.7 V LiPo</b>1200 mAh</div><div class="arrow">→</div>
+                <div class="blk alt"><b>LDO</b>3.3 V, &lt;1 µA I<sub>Q</sub></div><div class="arrow">→</div>
+                <div class="blk hot"><b>CC2650MODA</b>MCU + BLE radio</div><div class="arrow">↔</div>
+                <div class="blk"><b>TMP1075</b>temp sensor, I²C</div><div class="arrow">↔</div>
+                <div class="blk"><b>W25Q32 flash</b>raw log, SPI</div>
+              </div>
+              <figcaption>The MCU broadcasts the strength status as a BLE beacon. Any phone in range reads it without pairing.</figcaption>
+            </figure>
+
+            <div class="fig-row">
+              <figure class="fig">
+                <h4>Every 15 minutes</h4>
+                <ol class="steps">
+                  <li>Wake from deep sleep</li>
+                  <li>Read internal temperature</li>
+                  <li>Log raw value to flash</li>
+                  <li>Update maturity index and strength %</li>
+                  <li>Refresh BLE payload, then sleep</li>
+                </ol>
+              </figure>
+              <figure class="fig">
+                <h4>Design iteration after review</h4>
+                <div class="ba">
+                  <div><span class="label">MCU energy budget</span><span class="vals"><s>2.2 Wh</s> <b>0.022 Wh</b></span></div>
+                  <div><span class="label">Architecture</span><span class="vals"><s>STM32 + BLE</s> <b>one SoC</b></span></div>
+                </div>
+                <figcaption>Swapping a separate STM32 and BLE module for a single CC2650 cut MCU energy 100×.</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ============ NeuroMotion ============ -->
+    <article class="case" id="neuromotion">
+      <div class="wrap">
+        <div class="case-head">
+          <h2>NeuroMotion: wearable for stroke rehab</h2>
+          <span class="when">DH 803 Wearable Health Tech, Autumn 2026</span>
+          <p class="case-sub">After a stroke, opposing arm muscles often fire together. Clinicians judge this by feel. We built a wearable that puts a number on it.</p>
+        </div>
+        <ul class="tags"><li>sEMG</li><li>IMU fusion</li><li>ESP32-S3</li><li>Python signal processing</li><li>Experiment design</li></ul>
+        <div class="case-grid">
+          <aside class="meta">
+            <dl>
+              <dt>Measures</dt><dd>Biceps and triceps EMG plus elbow angle from two IMUs</dd>
+              <dt>Sampling</dt><dd>EMG at 500 Hz, IMU at 100 Hz, µs timestamps</dd>
+              <dt>Validated on</dt><dd>4 healthy subjects across 5 experiments (X0–X4)</dd>
+              <dt>Key metric</dt><dd>Co-contraction index (CCI), the main literature marker</dd>
+            </dl>
+          </aside>
+          <div>
+            <div class="headline-result">
+              <span class="big">72.5% → 3.2%</span>
+              False stretch-onset detections after I added a 5%-of-MVC minimum-rise rule (subject 1). All resisted stretches were still caught.
+            </div>
+
+            <figure class="fig">
+              <h4>Signal pipeline</h4>
+              <div class="flow">
+                <div class="blk alt"><b>Electrodes</b>Ag/AgCl, 3 per muscle</div><div class="arrow">→</div>
+                <div class="blk alt"><b>EMG front-ends</b>Muscle Sensor v3, BioAmp</div><div class="arrow">→</div>
+                <div class="blk"><b>ESP32-S3</b>ADC + I²C IMUs</div><div class="arrow">→</div>
+                <div class="blk"><b>Envelope</b>20 Hz HP, rectify, 3 Hz LP</div><div class="arrow">→</div>
+                <div class="blk hot"><b>Normalise</b>% of each person's MVC</div><div class="arrow">→</div>
+                <div class="blk hot"><b>Outputs</b>CCI, stretch onset</div>
+              </div>
+              <figcaption>Everything runs on batteries to keep mains away from the body.</figcaption>
+            </figure>
+
+            <div class="fig-row">
+              <figure class="fig">
+                <h4>Can it tell relaxed from braced?</h4>
+                <div class="bars">
+                  <div class="bar"><span>Relaxed CCI</span><div class="track"><div class="fill ghost" style="width:32%">21–32%</div></div></div>
+                  <div class="bar"><span>Braced CCI</span><div class="track"><div class="fill" style="width:68%">62–68%</div></div></div>
+                </div>
+                <figcaption>No overlap between conditions, in the same direction as the published healthy vs stroke values (0.34 vs 0.46).</figcaption>
+              </figure>
+              <figure class="fig">
+                <h4>Validation checks</h4>
+                <div class="ba">
+                  <div><span class="label">Two sensors, same muscle</span><span class="vals"><b>r = 0.95–0.98</b></span></div>
+                  <div><span class="label">Biceps EMG vs load</span><span class="vals"><b>R² 0.96–0.99</b></span></div>
+                  <div><span class="label">Stretch speed vs EMG</span><span class="vals"><b>r = 0.94–0.98</b></span></div>
+                </div>
+              </figure>
+            </div>
+            <p class="small muted">Honest limits: no patient testing yet, and 500 Hz sampling where studies typically use 1 kHz.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ============ shorter projects ============ -->
+    <section class="wrap">
+      <div class="section-title">
+        <h2>More engineering</h2>
+        <p>Circuit design, power systems and robotics, from coursework, R&amp;D and the robotics team.</p>
+      </div>
+      <div class="minis">
+        <div class="mini" id="sar">
+          <span class="when">EE 719 Mixed-Signal VLSI, Jan–Apr 2025</span>
+          <h3>High-speed differential SAR ADC</h3>
+          <p class="small muted">Guide: Prof. Maryam Shojaei Baghini</p>
+          <div class="stat">74 dB SNR</div><span class="small muted">8-bit differential SAR, FFT-based, THD −19.4 dB</span>
+          <ul>
+            <li>8-bit track-and-hold: 65 dB SNR at 50 MHz, &lt;10 ns settling</li>
+            <li>StrongARM comparator: &lt;2 mV offset, 248–261 ps delay</li>
+            <li>Built a 3-bit flash ADC and an 8-bit SAR with CDAC and Verilog-A logic; characterised INL/DNL in MATLAB</li>
+          </ul>
+        </div>
+        <div class="mini" id="rtov">
+          <span class="when">EE 781 IC Design for Sensors, Aug–Nov 2025</span>
+          <h3>Differential R-to-V converter</h3>
+          <p class="small muted">Guide: Prof. Maryam S. Baghini</p>
+          <div class="stat">180 nm CMOS</div><span class="small muted">Replaces the Wheatstone bridge for resistive sensors</span>
+          <ul>
+            <li>Current-excited half-bridge for better sensitivity, range and PSRR</li>
+            <li>Differential instrumentation amp in Cadence Virtuoso, closed-loop gain of 7</li>
+            <li>Chopper demodulator iterated from NMOS-only to CMOS transmission gate to meet settling</li>
+          </ul>
+        </div>
+        <div class="mini" id="solar">
+          <span class="when">EE 790 Solar PV, Jan–Apr 2026</span>
+          <h3>Solar cell performance analysis</h3>
+          <p class="small muted">Guide: Prof. Pradeep R. Nair</p>
+          <div class="stat">~1415 kWh/yr</div><span class="small muted">Projected yield, 730 W bifacial HJT module</span>
+          <ul>
+            <li>Partial shading in MATLAB: efficiency collapses from 21.6% to 0.06%, which informed bypass-diode vs MLPE choices</li>
+            <li>Thermal-electrical yield model using NSRDB irradiance and NOCT</li>
+            <li>Lambert-W fit to dark J-V data; 2.17 µs carrier lifetime from TRPL</li>
+          </ul>
+        </div>
+        <div class="mini" id="drone">
+          <span class="when">EE 691 R&amp;D Project, Jan–Apr 2025</span>
+          <h3>Self-docking drone</h3>
+          <p class="small muted">Guide: Prof. Siddharth Tallur</p>
+          <div class="stat">Drone → rover</div><span class="small muted">Autonomous landing and docking on a multi-terrain rover</span>
+          <ul>
+            <li>Designed the docking system: 3D-printed landing gear and servo-actuated clamps</li>
+            <li>Led the electrical build: power distribution, ESCs, FPV, RPi over iBus and MAVLink</li>
+            <li>Modelled base, gear and frame mounts in Fusion 360</li>
+          </ul>
+        </div>
+        <div class="mini" id="gensus">
+          <span class="when">Team GenSUS, Sep 2023 – Oct 2026</span>
+          <h3>Robotics team: electrical subsystem</h3>
+          <p class="small muted">Trainee, then junior engineer, then subsystem lead</p>
+          <div class="stat">3 A, 10–15 V</div><span class="small muted">Custom H-bridge motor driver</span>
+          <ul>
+            <li>IR2104 gate drivers, IRF540N MOSFETs, bootstrap caps and reverse-polarity protection on a 2-layer PCB with isolated grounds</li>
+            <li>STM32 robotic-arm control node with CAN transceiver and Cytron MDD3A</li>
+            <li>Separate power planes and short PWM traces, with no visible crosstalk</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer class="site-foot" id="contact">
+    <div class="wrap">
+      <div>
+        <h2>Let's talk</h2>
+        <p>I'm a final-year Electrical Engineering student at IIT Bombay, open to roles in core EE, supply chain, product management and consulting.</p>
+      </div>
+      <ul>
+        <li><a href="mailto:281005monica2@gmail.com">281005monica2@gmail.com</a></li>
+        <li><a href="https://www.linkedin.com/in/monica-s-b642bb287" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="assets/Monica_S_Resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></li>
+        <li>Mumbai, India</li>
+      </ul>
+      <p class="fine">© <span id="year">2026</span> Monica S. Built as a static site, hosted on GitHub Pages.</p>
+    </div>
+  </footer>
+  <script src="assets/main.js"></script>
+</body>
+</html>
